@@ -1,6 +1,7 @@
 package az.developia.java21SelcanLibrarian.model;
 
 public class Book {
+
     private Long id;
     private String title;
     private String author;
@@ -15,6 +16,8 @@ public class Book {
         this.author = author;
         this.price = price;
     }
+
+    // Getters və Setters
 
     public Long getId() {
         return id;
