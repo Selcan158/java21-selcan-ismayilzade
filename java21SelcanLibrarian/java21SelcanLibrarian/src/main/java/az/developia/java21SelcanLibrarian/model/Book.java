@@ -5,19 +5,19 @@ public class Book {
     private Long id;
     private String title;
     private String author;
-    private Double price;
+    private double price;
 
     public Book() {
     }
 
-    public Book(Long id, String title, String author, Double price) {
+    public Book(Long id, String title, String author, double price) {
         this.id = id;
         this.title = title;
         this.author = author;
         this.price = price;
     }
 
-    // Getters və Setters
+    // Getterlər və setterlər
 
     public Long getId() {
         return id;
@@ -43,11 +43,11 @@ public class Book {
         this.author = author;
     }
 
-    public Double getPrice() {
+    public double getPrice() {
         return price;
     }
 
-    public void setPrice(Double price) {
+    public void setPrice(double price) {
         this.price = price;
     }
 }
