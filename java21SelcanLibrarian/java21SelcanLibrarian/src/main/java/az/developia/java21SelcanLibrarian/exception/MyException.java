@@ -1,32 +1,32 @@
 package az.developia.java21SelcanLibrarian.exception;
 
-	public class MyException extends RuntimeException {
-	    private int statusCode;
-	    private String errorType;
-	    private String developerMessage;
-	    private Object data;
+public class MyException extends RuntimeException {
+    private int code;
+    private String status;
+    private String developerMessage;
+    private Object data;
 
-	    public MyException(String message, int statusCode, String errorType, String developerMessage, Object data) {
-	        super(message);
-	        this.statusCode = statusCode;
-	        this.errorType = errorType;
-	        this.developerMessage = developerMessage;
-	        this.data = data;
-	    }
+    public MyException(String message, int code, String status, String developerMessage, Object data) {
+        super(message);
+        this.code = code;
+        this.status = status;
+        this.developerMessage = developerMessage;
+        this.data = data;
+    }
 
-	    public int getStatusCode() {
-	        return statusCode;
-	    }
+    public int getCode() {
+        return code;
+    }
 
-	    public String getErrorType() {
-	        return errorType;
-	    }
+    public String getStatus() {
+        return status;
+    }
 
-	    public String getDeveloperMessage() {
-	        return developerMessage;
-	    }
+    public String getDeveloperMessage() {
+        return developerMessage;
+    }
 
-	    public Object getData() {
-	        return data;
-	    }
-	}
+    public Object getData() {
+        return data;
+    }
+}

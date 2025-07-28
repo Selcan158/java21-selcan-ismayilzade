@@ -1,21 +1,34 @@
 package az.developia.java21SelcanLibrarian.service;
 
-import az.developia.java21SelcanLibrarian.model.Book;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.List;
+import az.developia.java21SelcanLibrarian.dto.BookDTO;
+import az.developia.java21SelcanLibrarian.repository.BookRepository;
+import az.developia.java21SelcanLibrarian.request.BookUpdateDTO;
 
 @Service
 public class BookService {
-    private List<Book> books = new ArrayList<>();
 
-    public void addBook(Book book) {
-        books.add(book);
-        System.out.println("Kitab əlavə olundu: " + book.getTitle());
-    }
+	@Autowired
+	private BookRepository repository;
 
-    public List<Book> getAllBooks() {
-        return books;
-    }
+	public void addBook(BookDTO book) {
+		repository.save(book);
+	}
+
+	public List<BookDTO> findAll(String s) {
+		return repository.findAll(s);
+	}
+
+	public boolean deleteBook(Long id) {
+		return repository.deleteById(id);
+	}
+
+	public boolean updateBook(BookUpdateDTO req) {
+		return repository.updateBook(req);
+	}
 }
