@@ -2,47 +2,83 @@ package az.developia.SelcanCarProject.service;
 
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import az.developia.SelcanCarProject.entity.CarEntity;
+import az.developia.SelcanCarProject.mapper.CarMapper;
 import az.developia.SelcanCarProject.repository.CarRepository;
 import az.developia.SelcanCarProject.request.CarAddRequest;
 import az.developia.SelcanCarProject.request.CarUpdateRequest;
-
+import az.developia.SelcanCarProject.response.CarResponse;
+import az.developia.SelcanCarProject.response.PageResponse;
+import jakarta.persistence.EntityNotFoundException;
 
 @Service
+@Transactional
 public class CarService {
 
-    @Autowired
-    private CarRepository repository;
+    private final CarRepository repository;
+    private final CarMapper mapper;
 
-    public void add(CarAddRequest req) {
-        CarEntity en = new CarEntity();
-        en.setBrand(req.getBrand());
-        en.setModel(req.getModel());
-        en.setPrice(req.getPrice());
-        repository.save(en);
+    public CarService(CarRepository repository, CarMapper mapper) {
+        this.repository = repository;
+        this.mapper = mapper;
     }
 
-    public void update(CarUpdateRequest req) {
-        Long id = req.getId();
-        CarEntity en = repository.findById(id).get();
-        en.setBrand(req.getBrand());
-        en.setModel(req.getModel());
-        en.setPrice(req.getPrice());
-        repository.save(en);
+    public CarResponse add(CarAddRequest req) {
+        CarEntity saved = repository.save(mapper.toEntity(req));
+        return mapper.toResponse(saved);
     }
 
-    public List<CarEntity> findAll() {
-        return repository.findAll();
+    public CarResponse update(CarUpdateRequest req) {
+        CarEntity e = repository.findById(req.getId())
+                .orElseThrow(() -> new EntityNotFoundException("Car not found: " + req.getId()));
+        mapper.updateEntity(req, e);
+        return mapper.toResponse(repository.save(e));
     }
 
-    public CarEntity findById(Long id) {
-        return repository.findById(id).get();
+    @Transactional(readOnly = true)
+    public List<CarResponse> findAll() {
+        return repository.findAll().stream().map(mapper::toResponse).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public CarResponse findById(Long id) {
+        CarEntity e = repository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Car not found: " + id));
+        return mapper.toResponse(e);
     }
 
     public void deleteById(Long id) {
+        if (!repository.existsById(id)) {
+            throw new EntityNotFoundException("Car not found: " + id);
+        }
         repository.deleteById(id);
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<CarResponse> searchPaged(String brand, String model, int page, int size, Sort sort) {
+        String b = (brand == null || brand.isBlank()) ? "" : brand.trim();
+        String m = (model == null || model.isBlank()) ? "" : model.trim();
+
+        Pageable pageable = PageRequest.of(page, size, sort == null ? Sort.by("id").descending() : sort);
+        Page<CarEntity> p = repository.findByBrandContainingIgnoreCaseAndModelContainingIgnoreCase(b, m, pageable);
+
+        List<CarResponse> content = p.getContent().stream().map(mapper::toResponse).toList();
+
+        PageResponse<CarResponse> resp = new PageResponse<>();
+        resp.setContent(content);
+        resp.setPage(p.getNumber());
+        resp.setSize(p.getSize());
+        resp.setTotalElements(p.getTotalElements());
+        resp.setTotalPages(p.getTotalPages());
+        resp.setFirst(p.isFirst());
+        resp.setLast(p.isLast());
+        return resp;
     }
 }

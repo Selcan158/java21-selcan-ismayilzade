@@ -1,54 +1,78 @@
 package az.developia.SelcanCarProject.controller;
 
+import java.net.URI;
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.data.domain.Sort;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
 
-import az.developia.SelcanCarProject.entity.CarEntity;
 import az.developia.SelcanCarProject.request.CarAddRequest;
 import az.developia.SelcanCarProject.request.CarUpdateRequest;
+import az.developia.SelcanCarProject.response.CarResponse;
+import az.developia.SelcanCarProject.response.PageResponse;
 import az.developia.SelcanCarProject.service.CarService;
+import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping(path = "/cars")
+@RequestMapping("/cars")
 public class CarController {
 
-    @Autowired
-    private CarService service;
+    private final CarService service;
 
-    // bu api yeni masin elave edir
+    public CarController(CarService service) {
+        this.service = service;
+    }
+
     @PostMapping
-    public void add(@RequestBody CarAddRequest req) {
-        service.add(req);
+    @PreAuthorize("hasAuthority('ROLE_ADD_CAR')")
+    public ResponseEntity<CarResponse> add(@Valid @RequestBody CarAddRequest req) {
+        CarResponse created = service.add(req);
+        return ResponseEntity.created(URI.create("/cars/" + created.getId())).body(created);
     }
 
-    // bu api masinin melumatlarini update edir
     @PutMapping
-    public void update(@RequestBody CarUpdateRequest req) {
-        service.update(req);
+    @PreAuthorize("hasAuthority('ROLE_UPDATE_CAR')")
+    public ResponseEntity<CarResponse> update(@Valid @RequestBody CarUpdateRequest req) {
+        return ResponseEntity.ok(service.update(req));
     }
 
-    // bu api butun masinlari getirir
     @GetMapping
-    public List<CarEntity> findAll() {
-        return service.findAll();
+    @PreAuthorize("hasAuthority('ROLE_GET_CAR_LIST')")
+    public ResponseEntity<List<CarResponse>> findAll() {
+        return ResponseEntity.ok(service.findAll());
     }
 
-    @GetMapping(path = "/{id}")
-    public CarEntity findById(@PathVariable Long id) {
-        return service.findById(id);
+    @GetMapping("/{id}")
+    @PreAuthorize("hasAuthority('ROLE_GET_CAR')")
+    public ResponseEntity<CarResponse> findById(@PathVariable Long id) {
+        return ResponseEntity.ok(service.findById(id));
     }
 
-    @DeleteMapping(path = "/{id}")
-    public void deleteById(@PathVariable Long id) {
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('ROLE_DELETE_CAR')")
+    public ResponseEntity<Void> deleteById(@PathVariable Long id) {
         service.deleteById(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/paged")
+    @PreAuthorize("hasAuthority('ROLE_SEARCH_CAR') or hasAuthority('ROLE_GET_CAR_LIST')")
+    public ResponseEntity<PageResponse<CarResponse>> pagedSearch(
+            @RequestParam(required = false) String brand,
+            @RequestParam(required = false) String model,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(required = false) String sort
+    ) {
+        Sort sortObj = Sort.by("id").descending();
+        if (sort != null && !sort.isBlank()) {
+            String[] parts = sort.split(",");
+            String field = parts[0];
+            boolean asc = parts.length < 2 || parts[1].equalsIgnoreCase("asc");
+            sortObj = asc ? Sort.by(field).ascending() : Sort.by(field).descending();
+        }
+        return ResponseEntity.ok(service.searchPaged(brand, model, page, size, sortObj));
     }
 }
