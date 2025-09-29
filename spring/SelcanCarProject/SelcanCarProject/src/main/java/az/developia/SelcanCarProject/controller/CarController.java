@@ -2,16 +2,14 @@ package az.developia.SelcanCarProject.controller;
 
 import java.net.URI;
 import java.util.List;
-
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-
 import az.developia.SelcanCarProject.request.CarAddRequest;
 import az.developia.SelcanCarProject.request.CarUpdateRequest;
-import az.developia.SelcanCarProject.response.CarResponse;
 import az.developia.SelcanCarProject.response.PageResponse;
+import az.developia.SelcanCarProject.response.CarResponse;
 import az.developia.SelcanCarProject.service.CarService;
 import jakarta.validation.Valid;
 
@@ -35,7 +33,8 @@ public class CarController {
     @PutMapping
     @PreAuthorize("hasAuthority('ROLE_UPDATE_CAR')")
     public ResponseEntity<CarResponse> update(@Valid @RequestBody CarUpdateRequest req) {
-        return ResponseEntity.ok(service.update(req));
+        CarResponse updated = service.update(req);
+        return ResponseEntity.ok(updated);
     }
 
     @GetMapping
@@ -58,20 +57,18 @@ public class CarController {
     }
 
     @GetMapping("/paged")
-    @PreAuthorize("hasAuthority('ROLE_SEARCH_CAR') or hasAuthority('ROLE_GET_CAR_LIST')")
+    @PreAuthorize("hasAuthority('ROLE_GET_CAR_LIST')")
     public ResponseEntity<PageResponse<CarResponse>> pagedSearch(
             @RequestParam(required = false) String brand,
             @RequestParam(required = false) String model,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
-            @RequestParam(required = false) String sort
-    ) {
+            @RequestParam(required = false) String sort) {
         Sort sortObj = Sort.by("id").descending();
         if (sort != null && !sort.isBlank()) {
             String[] parts = sort.split(",");
-            String field = parts[0];
             boolean asc = parts.length < 2 || parts[1].equalsIgnoreCase("asc");
-            sortObj = asc ? Sort.by(field).ascending() : Sort.by(field).descending();
+            sortObj = asc ? Sort.by(parts[0]).ascending() : Sort.by(parts[0]).descending();
         }
         return ResponseEntity.ok(service.searchPaged(brand, model, page, size, sortObj));
     }

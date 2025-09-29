@@ -1,14 +1,13 @@
 package az.developia.SelcanCarProject.service;
 
 import java.util.List;
-
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
+import java.util.Optional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.*;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import az.developia.SelcanCarProject.entity.CarEntity;
 import az.developia.SelcanCarProject.mapper.CarMapper;
 import az.developia.SelcanCarProject.repository.CarRepository;
@@ -24,6 +23,7 @@ public class CarService {
 
     private final CarRepository repository;
     private final CarMapper mapper;
+    private Logger logger = LoggerFactory.getLogger(CarService.class);
 
     public CarService(CarRepository repository, CarMapper mapper) {
         this.repository = repository;
@@ -55,10 +55,16 @@ public class CarService {
     }
 
     public void deleteById(Long id) {
-        if (!repository.existsById(id)) {
+        Optional<CarEntity> op = repository.findById(id);
+        if (op.isPresent()) {
+            CarEntity carEntity = op.get();
+            logger.info("Car silinir: " + carEntity);
+            String username = SecurityContextHolder.getContext().getAuthentication().getName();
+            logger.info("Silən user: " + username);
+            repository.deleteById(id);
+        } else {
             throw new EntityNotFoundException("Car not found: " + id);
         }
-        repository.deleteById(id);
     }
 
     @Transactional(readOnly = true)
@@ -71,14 +77,7 @@ public class CarService {
 
         List<CarResponse> content = p.getContent().stream().map(mapper::toResponse).toList();
 
-        PageResponse<CarResponse> resp = new PageResponse<>();
-        resp.setContent(content);
-        resp.setPage(p.getNumber());
-        resp.setSize(p.getSize());
-        resp.setTotalElements(p.getTotalElements());
-        resp.setTotalPages(p.getTotalPages());
-        resp.setFirst(p.isFirst());
-        resp.setLast(p.isLast());
-        return resp;
+        return new PageResponse<>(content, p.getNumber(), p.getSize(),
+                p.getTotalElements(), p.getTotalPages(), p.isFirst(), p.isLast());
     }
 }

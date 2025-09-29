@@ -14,8 +14,6 @@ public class AuthorityEntity {
 
     private String authority;
 
-    public AuthorityEntity() { }
-
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 

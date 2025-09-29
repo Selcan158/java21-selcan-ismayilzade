@@ -12,7 +12,19 @@ public class PageResponse<T> {
     private boolean first;
     private boolean last;
 
-    public PageResponse() { }
+    public PageResponse() {}
+
+    public PageResponse(List<T> content, int page, int size,
+                        long totalElements, int totalPages,
+                        boolean first, boolean last) {
+        this.content = content;
+        this.page = page;
+        this.size = size;
+        this.totalElements = totalElements;
+        this.totalPages = totalPages;
+        this.first = first;
+        this.last = last;
+    }
 
     public List<T> getContent() { return content; }
     public void setContent(List<T> content) { this.content = content; }

@@ -1,8 +1,7 @@
 package az.developia.SelcanCarProject.request;
 
-import jakarta.validation.constraints.DecimalMin;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 public class CarUpdateRequest {
@@ -11,18 +10,15 @@ public class CarUpdateRequest {
     private Long id;
 
     @NotBlank
-    @Size(min = 2, max = 80)
+    @Size(min = 2, max = 50)
     private String brand;
 
     @NotBlank
-    @Size(min = 1, max = 120)
+    @Size(min = 2, max = 50)
     private String model;
 
     @NotNull
-    @DecimalMin(value = "0.0", inclusive = true, message = "price minimum 0 olmalıdır")
     private Double price;
-
-    public CarUpdateRequest() { }
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
