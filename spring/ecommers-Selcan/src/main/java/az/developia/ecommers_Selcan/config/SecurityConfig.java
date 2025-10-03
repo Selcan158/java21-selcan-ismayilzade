@@ -11,13 +11,14 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-            .csrf(csrf -> csrf.disable())
+            .csrf(csrf -> csrf.disable()) 
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/h2-console/**").permitAll()
                 .requestMatchers("/users/**").permitAll()
+                .requestMatchers("/products/**").permitAll() 
                 .anyRequest().authenticated()
             )
-            .headers(headers -> headers.frameOptions().disable()); // H2 üçün vacibdir
+            .headers(headers -> headers.frameOptions().disable()); 
 
         return http.build();
     }
