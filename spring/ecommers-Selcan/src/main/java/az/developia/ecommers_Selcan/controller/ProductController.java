@@ -2,54 +2,56 @@ package az.developia.ecommers_Selcan.controller;
 
 import az.developia.ecommers_Selcan.dto.ProductDTO;
 import az.developia.ecommers_Selcan.entity.ProductEntity;
+import az.developia.ecommers_Selcan.mapper.EcommersMapper;
+import az.developia.ecommers_Selcan.response.ContractResponse;
+import az.developia.ecommers_Selcan.response.ProductResponse;
 import az.developia.ecommers_Selcan.service.ProductService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/products")
 public class ProductController {
 
     private final ProductService productService;
+    public ProductController(ProductService productService) { this.productService = productService; }
 
-    public ProductController(ProductService productService) {
-        this.productService = productService;
+    @PostMapping
+    public ContractResponse<ProductResponse> addProduct(@Valid @RequestBody ProductDTO dto) {
+        ProductEntity entity = productService.addProduct(dto);
+        ProductResponse response = EcommersMapper.toResponse(entity);
+        return ContractResponse.success("Product added successfully", response);
     }
 
-      @PostMapping
-    public ProductEntity addProduct(@Valid @RequestBody ProductDTO dto) {
-        return productService.addProduct(dto);
+    @GetMapping
+    public ContractResponse<List<ProductResponse>> getAllProducts() {
+        List<ProductResponse> responses = productService.getAllProducts().stream()
+                .map(EcommersMapper::toResponse)
+                .collect(Collectors.toList());
+        return ContractResponse.success("All products retrieved successfully", responses);
     }
 
-      @PostMapping("/multi")
-    public List<ProductEntity> addMultipleProducts(@Valid @RequestBody List<ProductDTO> dtos) {
-        List<ProductEntity> saved = new ArrayList<>();
-        for (ProductDTO dto : dtos) {
-            saved.add(productService.addProduct(dto));
-        }
-        return saved;
-    }
-
-     @GetMapping
-    public List<ProductEntity> getAllProducts() {
-        return productService.getAllProducts();
-    }
-
-     @GetMapping("/search")
-    public List<ProductEntity> searchProducts(@RequestParam String name) {
-        return productService.searchProducts(name);
+    @GetMapping("/search")
+    public ContractResponse<List<ProductResponse>> searchProducts(@RequestParam String name) {
+        List<ProductResponse> responses = productService.searchProducts(name).stream()
+                .map(EcommersMapper::toResponse)
+                .collect(Collectors.toList());
+        return ContractResponse.success("Search completed", responses);
     }
 
     @PutMapping("/{id}")
-    public ProductEntity updateProduct(@PathVariable Long id, @Valid @RequestBody ProductDTO dto) {
-        return productService.updateProduct(id, dto);
+    public ContractResponse<ProductResponse> updateProduct(@PathVariable Long id, @Valid @RequestBody ProductDTO dto) {
+        ProductEntity entity = productService.updateProduct(id, dto);
+        ProductResponse response = EcommersMapper.toResponse(entity);
+        return ContractResponse.success("Product updated successfully", response);
     }
 
-    @DeleteMapping("/{id}")
-    public void deleteProduct(@PathVariable Long id) {
+     @DeleteMapping("/{id}")
+    public ContractResponse<String> deleteProduct(@PathVariable Long id) {
         productService.deleteProduct(id);
+        return ContractResponse.success("Product deleted successfully", "Deleted ID: " + id);
     }
 }

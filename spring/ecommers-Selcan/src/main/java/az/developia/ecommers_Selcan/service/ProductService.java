@@ -3,8 +3,8 @@ package az.developia.ecommers_Selcan.service;
 import az.developia.ecommers_Selcan.dto.ProductDTO;
 import az.developia.ecommers_Selcan.entity.ProductEntity;
 import az.developia.ecommers_Selcan.repository.ProductRepository;
+import az.developia.ecommers_Selcan.mapper.EcommersMapper;
 import org.springframework.stereotype.Service;
-
 import java.util.List;
 
 @Service
@@ -17,11 +17,8 @@ public class ProductService {
     }
 
     public ProductEntity addProduct(ProductDTO dto) {
-        ProductEntity product = new ProductEntity();
-        product.setName(dto.getName());
-        product.setPrice(dto.getPrice());
-        product.setQuantity(dto.getQuantity());
-        return productRepository.save(product);
+        ProductEntity e = EcommersMapper.toEntity(dto);
+        return productRepository.save(e);
     }
 
     public List<ProductEntity> getAllProducts() {
@@ -33,18 +30,15 @@ public class ProductService {
     }
 
     public ProductEntity updateProduct(Long id, ProductDTO dto) {
-        ProductEntity product = productRepository.findById(id)
+        ProductEntity p = productRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Product not found"));
-        product.setName(dto.getName());
-        product.setPrice(dto.getPrice());
-        product.setQuantity(dto.getQuantity());
-        return productRepository.save(product);
+        p.setName(dto.getName());
+        p.setPrice(dto.getPrice());
+        p.setQuantity(dto.getQuantity());
+        return productRepository.save(p);
     }
 
     public void deleteProduct(Long id) {
-        if(!productRepository.existsById(id)) {
-            throw new RuntimeException("Product not found");
-        }
         productRepository.deleteById(id);
     }
 }

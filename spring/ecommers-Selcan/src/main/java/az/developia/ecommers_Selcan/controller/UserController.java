@@ -2,28 +2,32 @@ package az.developia.ecommers_Selcan.controller;
 
 import az.developia.ecommers_Selcan.dto.UserDTO;
 import az.developia.ecommers_Selcan.entity.UserEntity;
+import az.developia.ecommers_Selcan.response.ContractResponse;
+import az.developia.ecommers_Selcan.response.UserResponse;
 import az.developia.ecommers_Selcan.service.UserService;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/users")
 public class UserController {
 
-    @Autowired
-    private UserService userService;
+    private final UserService userService;
+    public UserController(UserService userService) {
+        this.userService = userService;
+    }
 
     @PostMapping("/admin")
-    public UserEntity registerAdmin(@Valid @RequestBody UserDTO dto) {
-        return userService.registerAdmin(dto);
+    public ContractResponse<UserResponse> registerAdmin(@Valid @RequestBody UserDTO dto) {
+        UserEntity entity = userService.registerAdmin(dto);
+        UserResponse response = new UserResponse(entity.getId(), entity.getUsername(), entity.getType());
+        return ContractResponse.success("Admin registered successfully", response);
     }
 
     @PostMapping("/customer")
-    public UserEntity registerCustomer(@Valid @RequestBody UserDTO dto) {
-        return userService.registerCustomer(dto);
+    public ContractResponse<UserResponse> registerCustomer(@Valid @RequestBody UserDTO dto) {
+        UserEntity entity = userService.registerCustomer(dto);
+        UserResponse response = new UserResponse(entity.getId(), entity.getUsername(), entity.getType());
+        return ContractResponse.success("Customer registered successfully", response);
     }
 }

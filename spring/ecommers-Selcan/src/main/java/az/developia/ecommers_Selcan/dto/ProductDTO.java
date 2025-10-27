@@ -1,20 +1,28 @@
 package az.developia.ecommers_Selcan.dto;
 
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 
 public class ProductDTO {
 
     @NotBlank
-    @Size(min=1, max=40)
+    @Size(min = 1, max = 40)
     private String name;
 
+    @NotNull
     @Min(0)
     private Double price;
 
+    @NotNull
     @Min(0)
     private Integer quantity;
+
+    public ProductDTO() {}
+
+    public ProductDTO(String name, Double price, Integer quantity) {
+        this.name = name;
+        this.price = price;
+        this.quantity = quantity;
+    }
 
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }

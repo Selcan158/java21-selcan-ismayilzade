@@ -10,17 +10,17 @@ public class ProductEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable=false, length = 40)
+    @Column(nullable = false, length = 40)
     private String name;
 
-    @Column(nullable=false)
+    @Column(nullable = false)
     private Double price;
 
-    @Column(nullable=false)
+    @Column(nullable = false)
     private Integer quantity;
 
     @ManyToOne
-    @JoinColumn(name="user_id")
+    @JoinColumn(name = "user_id")
     private UserEntity user;
 
     public ProductEntity() {}
@@ -33,7 +33,7 @@ public class ProductEntity {
         this.user = user;
     }
 
-     public Long getId() { return id; }
+    public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
     public String getName() { return name; }
