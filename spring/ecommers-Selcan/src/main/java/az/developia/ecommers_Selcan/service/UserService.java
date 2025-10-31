@@ -1,13 +1,14 @@
 package az.developia.ecommers_Selcan.service;
 
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import az.developia.ecommers_Selcan.dto.UserDTO;
 import az.developia.ecommers_Selcan.entity.AuthorityEntity;
 import az.developia.ecommers_Selcan.entity.UserEntity;
 import az.developia.ecommers_Selcan.repository.AuthorityRepository;
 import az.developia.ecommers_Selcan.repository.UserRepository;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class UserService {
@@ -16,9 +17,7 @@ public class UserService {
     private final AuthorityRepository authorityRepository;
     private final PasswordEncoder passwordEncoder;
 
-    public UserService(UserRepository userRepository,
-                       AuthorityRepository authorityRepository,
-                       PasswordEncoder passwordEncoder) {
+    public UserService(UserRepository userRepository, AuthorityRepository authorityRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.authorityRepository = authorityRepository;
         this.passwordEncoder = passwordEncoder;
@@ -45,7 +44,6 @@ public class UserService {
         addAuthority(savedUser, "ROLE_GET_PRODUCT");
         addAuthority(savedUser, "ROLE_SEARCH_PRODUCT");
         addAuthority(savedUser, "ROLE_VIEW_ORDERS");
-        addAuthority(savedUser, "ROLE_MANAGE_CUSTOMERS");
 
         return savedUser;
     }
@@ -64,7 +62,6 @@ public class UserService {
 
         UserEntity savedUser = userRepository.save(user);
 
-        addAuthority(savedUser, "ROLE_GET_PRODUCT_LIST");
         addAuthority(savedUser, "ROLE_GET_PRODUCT");
         addAuthority(savedUser, "ROLE_SEARCH_PRODUCT");
         addAuthority(savedUser, "ROLE_ADD_TO_BASKET");
@@ -74,15 +71,11 @@ public class UserService {
         return savedUser;
     }
 
-    private void addAuthority(UserEntity user, String role) {
-        AuthorityEntity a = new AuthorityEntity();
-        a.setUsername(user.getUsername()); 
-        a.setAuthority(role);
-        a.setUser(user);                    
-        authorityRepository.save(a);
-    }
-
-    public UserEntity findByUsername(String username) {
-        return userRepository.findByUsername(username);
+     private void addAuthority(UserEntity user, String role) {
+        AuthorityEntity authority = new AuthorityEntity();
+        authority.setUser(user);
+        authority.setUsername(user.getUsername());
+        authority.setAuthority(role);
+        authorityRepository.save(authority);
     }
 }

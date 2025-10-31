@@ -1,36 +1,46 @@
-INSERT INTO products 
-(name, price, quantity, user_id) 
-VALUES
-('Papaq', 10.0, 50, NULL),
-('Kofta', 30.0, 200, NULL),
-('Ayaqqabı', 45.0, 120, NULL),
-('Cins Şalvar', 35.0, 80, NULL),
-('Əlcək', 8.0, 250, NULL),
-('Corab', 5.0, 500, NULL);
-
-
 INSERT INTO users 
-(username, password, enabled, type) 
+(id, username, password, enabled, type) 
 VALUES
-('admin', '$2a$12$2qOj3mLQK5m33A9Ck3t7lODvBvP1m3h9xk4qgqXJtK3xk0aMJxEfa', 1, 'ADMIN'),    
-('customer', '$2a$12$k8Q8y8gk7qk9wqj2xY7D3uVdB4vYdH1e2m5uQd3m2f9iQZ6Rr7zfm', 1, 'CUSTOMER'); 
-
+(1, 'admin', '$2a$12$bmnflhlo3iSt/TRg10xfRuHaRcG2/7eKDU8WghaiTT3pdf7nVWgi6', 1, 'ADMIN'),
+(2, 'customer_ali', '$2a$12$zMJh2yngLfmHZVPza.GVdOYMRZL4cDJBhwGmxwYYQTbitDfTgvJ6O', 1, 'CUSTOMER'),
+(3, 'customer_lale', '$2a$12$zMJh2yngLfmHZVPza.GVdOYMRZL4cDJBhwGmxwYYQTbitDfTgvJ6O', 1, 'CUSTOMER'),
+(4, 'customer_ayan', '$2a$12$zMJh2yngLfmHZVPza.GVdOYMRZL4cDJBhwGmxwYYQTbitDfTgvJ6O', 1, 'CUSTOMER');
 
 INSERT INTO authorities 
 (username, authority) 
 VALUES
 ('admin', 'ROLE_ADD_PRODUCT'),
 ('admin', 'ROLE_UPDATE_PRODUCT'),
+('admin', 'ROLE_DELETE_PRODUCT'),
 ('admin', 'ROLE_GET_PRODUCT_LIST'),
 ('admin', 'ROLE_GET_PRODUCT'),
-('admin', 'ROLE_DELETE_PRODUCT'),
 ('admin', 'ROLE_SEARCH_PRODUCT'),
-('admin', 'ROLE_VIEW_ORDERS'),
-('admin', 'ROLE_MANAGE_CUSTOMERS'),
+('admin', 'ROLE_VIEW_ORDERS');
 
-('customer', 'ROLE_GET_PRODUCT_LIST'),
-('customer', 'ROLE_GET_PRODUCT'),
-('customer', 'ROLE_SEARCH_PRODUCT'),
-('customer', 'ROLE_ADD_TO_BASKET'),
-('customer', 'ROLE_MAKE_ORDER'),
-('customer', 'ROLE_VIEW_OWN_ORDERS');
+INSERT INTO authorities 
+(username, authority) 
+VALUES
+('customer_ali', 'ROLE_GET_PRODUCT'),
+('customer_ali', 'ROLE_SEARCH_PRODUCT'),
+('customer_ali', 'ROLE_ADD_TO_BASKET'),
+('customer_ali', 'ROLE_MAKE_ORDER'),
+('customer_ali', 'ROLE_VIEW_OWN_ORDERS'),
+
+('customer_lale', 'ROLE_GET_PRODUCT'),
+('customer_lale', 'ROLE_SEARCH_PRODUCT'),
+('customer_lale', 'ROLE_ADD_TO_BASKET'),
+('customer_lale', 'ROLE_MAKE_ORDER'),
+('customer_lale', 'ROLE_VIEW_OWN_ORDERS'),
+
+('customer_ayan', 'ROLE_GET_PRODUCT'),
+('customer_ayan', 'ROLE_SEARCH_PRODUCT'),
+('customer_ayan', 'ROLE_ADD_TO_BASKET'),
+('customer_ayan', 'ROLE_MAKE_ORDER'),
+('customer_ayan', 'ROLE_VIEW_OWN_ORDERS');
+
+INSERT INTO products 
+(id, name, price, quantity, user_id) 
+VALUES
+(1, 'Papaq', 10.0, 50, 1),
+(2, 'Kofta', 30.0, 200, 1),
+(3, 'Ayaqqabı', 55.0, 80, 1);

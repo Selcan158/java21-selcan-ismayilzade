@@ -1,57 +1,59 @@
 package az.developia.ecommers_Selcan.controller;
 
+import java.util.List;
+
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
 import az.developia.ecommers_Selcan.dto.ProductDTO;
-import az.developia.ecommers_Selcan.entity.ProductEntity;
-import az.developia.ecommers_Selcan.mapper.EcommersMapper;
-import az.developia.ecommers_Selcan.response.ContractResponse;
 import az.developia.ecommers_Selcan.response.ProductResponse;
 import az.developia.ecommers_Selcan.service.ProductService;
 import jakarta.validation.Valid;
-import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/products")
 public class ProductController {
 
-    private final ProductService productService;
-    public ProductController(ProductService productService) { this.productService = productService; }
+    private final ProductService service;
+    public ProductController(ProductService service){ this.service = service; }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
-    public ContractResponse<ProductResponse> addProduct(@Valid @RequestBody ProductDTO dto) {
-        ProductEntity entity = productService.addProduct(dto);
-        ProductResponse response = EcommersMapper.toResponse(entity);
-        return ContractResponse.success("Product added successfully", response);
+    public ProductResponse add(@Valid @RequestBody ProductDTO dto,
+                               @RequestParam String username){
+        return service.add(dto, username);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping
-    public ContractResponse<List<ProductResponse>> getAllProducts() {
-        List<ProductResponse> responses = productService.getAllProducts().stream()
-                .map(EcommersMapper::toResponse)
-                .collect(Collectors.toList());
-        return ContractResponse.success("All products retrieved successfully", responses);
+    public List<ProductResponse> all(@RequestParam String username){
+        return service.findAll(username);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/search")
-    public ContractResponse<List<ProductResponse>> searchProducts(@RequestParam String name) {
-        List<ProductResponse> responses = productService.searchProducts(name).stream()
-                .map(EcommersMapper::toResponse)
-                .collect(Collectors.toList());
-        return ContractResponse.success("Search completed", responses);
+    public List<ProductResponse> searchForAdmin(@RequestParam String name,
+                                                @RequestParam String username){
+        return service.searchForAdmin(name, username);
     }
 
+    @PreAuthorize("hasRole('CUSTOMER')")
+    @GetMapping("/search-for-customer")
+    public List<ProductResponse> searchForCustomer(@RequestParam String name){
+        return service.searchForCustomer(name);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @DeleteMapping("/{id}")
+    public void delete(@PathVariable Long id, @RequestParam String username){
+        service.delete(id, username);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
-    public ContractResponse<ProductResponse> updateProduct(@PathVariable Long id, @Valid @RequestBody ProductDTO dto) {
-        ProductEntity entity = productService.updateProduct(id, dto);
-        ProductResponse response = EcommersMapper.toResponse(entity);
-        return ContractResponse.success("Product updated successfully", response);
-    }
-
-     @DeleteMapping("/{id}")
-    public ContractResponse<String> deleteProduct(@PathVariable Long id) {
-        productService.deleteProduct(id);
-        return ContractResponse.success("Product deleted successfully", "Deleted ID: " + id);
+    public ProductResponse update(@PathVariable Long id,
+                                  @Valid @RequestBody ProductDTO dto,
+                                  @RequestParam String username){
+        return service.update(id, dto, username);
     }
 }
