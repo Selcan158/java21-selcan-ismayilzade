@@ -10,6 +10,7 @@ INSERT INTO authorities
 (username, authority) 
 VALUES
 ('admin', 'ROLE_ADD_PRODUCT'),
+('admin', 'ROLE_ADMIN'),
 ('admin', 'ROLE_UPDATE_PRODUCT'),
 ('admin', 'ROLE_DELETE_PRODUCT'),
 ('admin', 'ROLE_GET_PRODUCT_LIST'),
@@ -21,18 +22,21 @@ INSERT INTO authorities
 (username, authority) 
 VALUES
 ('customer_ali', 'ROLE_GET_PRODUCT'),
+('customer_ali', 'ROLE_CUSTOMER'),
 ('customer_ali', 'ROLE_SEARCH_PRODUCT'),
 ('customer_ali', 'ROLE_ADD_TO_BASKET'),
 ('customer_ali', 'ROLE_MAKE_ORDER'),
 ('customer_ali', 'ROLE_VIEW_OWN_ORDERS'),
 
 ('customer_lale', 'ROLE_GET_PRODUCT'),
+('customer_lale', 'ROLE_CUSTOMER'),
 ('customer_lale', 'ROLE_SEARCH_PRODUCT'),
 ('customer_lale', 'ROLE_ADD_TO_BASKET'),
 ('customer_lale', 'ROLE_MAKE_ORDER'),
 ('customer_lale', 'ROLE_VIEW_OWN_ORDERS'),
 
 ('customer_ayan', 'ROLE_GET_PRODUCT'),
+('customer_ayan', 'ROLE_CUSTOMER'),
 ('customer_ayan', 'ROLE_SEARCH_PRODUCT'),
 ('customer_ayan', 'ROLE_ADD_TO_BASKET'),
 ('customer_ayan', 'ROLE_MAKE_ORDER'),

@@ -7,26 +7,29 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import az.developia.ecommers_Selcan.dto.ProductDTO;
-import az.developia.ecommers_Selcan.response.ProductResponse;
 import az.developia.ecommers_Selcan.entity.ProductEntity;
 import az.developia.ecommers_Selcan.entity.UserEntity;
 import az.developia.ecommers_Selcan.mapper.EcommersMapper;
 import az.developia.ecommers_Selcan.repository.ProductRepository;
 import az.developia.ecommers_Selcan.repository.UserRepository;
+import az.developia.ecommers_Selcan.response.ProductResponse;
 import az.developia.ecommers_Selcan.service.ProductService;
+import az.developia.ecommers_Selcan.service.UserService;
 import jakarta.persistence.EntityNotFoundException;
+import lombok.RequiredArgsConstructor;
 
 @Service
 @Transactional
+@RequiredArgsConstructor
 public class ProductServiceImpl implements ProductService {
 
     private final ProductRepository productRepo;
+    
     private final UserRepository userRepo;
+    
+    private final UserService userService;
 
-    public ProductServiceImpl(ProductRepository productRepo, UserRepository userRepo) {
-        this.productRepo = productRepo;
-        this.userRepo = userRepo;
-    }
+     
 
     private UserEntity requireUser(String username) {
         return userRepo.findByUsername(username)
@@ -43,7 +46,9 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public ProductResponse add(ProductDTO dto, String adminUsername) {
+    public ProductResponse add(ProductDTO dto ) {
+    	String adminUsername = userService.username();
+    	
         UserEntity admin = requireUser(adminUsername);
         ProductEntity saved = productRepo.save(EcommersMapper.toEntity(dto, admin));
         return EcommersMapper.toResponse(saved);

@@ -1,6 +1,7 @@
 package az.developia.ecommers_Selcan.controller;
 
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import az.developia.ecommers_Selcan.dto.BasketDTO;
@@ -13,16 +14,18 @@ import jakarta.validation.Valid;
 public class BasketController {
 
     private final BasketService service;
-    public BasketController(BasketService service){ this.service = service; }
+    
+    public BasketController(BasketService service){
+    	this.service = service; }
 
-    @PreAuthorize("hasRole('CUSTOMER')")
+    @PreAuthorize("hasRole('ROLE_CUSTOMER')")
     @PostMapping
-    public BasketResponse add(@Valid @RequestBody BasketDTO dto,
-                              @RequestParam String username){
+    public BasketResponse add(@Valid @RequestBody BasketDTO dto ){
+    	String username = SecurityContextHolder.getContext().getAuthentication().getName();
         return service.addToBasket(dto, username);
     }
 
-    @PreAuthorize("hasRole('CUSTOMER')")
+    @PreAuthorize("hasRole('ROLE_CUSTOMER')")
     @DeleteMapping("/{id}")
     public void delete(@PathVariable Long id, @RequestParam String username){
         service.deleteFromBasket(id, username);

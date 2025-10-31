@@ -6,5 +6,6 @@ import az.developia.ecommers_Selcan.entity.*;
 
 public interface BasketRepository extends JpaRepository<BasketEntity, Long> {
     List<BasketEntity> findByUserAndOrderIsNull(UserEntity user);
+    
     void deleteByIdAndUserId(Long id, Long userId);
 }

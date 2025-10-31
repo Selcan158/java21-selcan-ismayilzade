@@ -15,22 +15,24 @@ import jakarta.validation.Valid;
 public class ProductController {
 
     private final ProductService service;
-    public ProductController(ProductService service){ this.service = service; }
+    
+    public ProductController(ProductService service){ 
+    	this.service = service; 
+    	}
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     @PostMapping
-    public ProductResponse add(@Valid @RequestBody ProductDTO dto,
-                               @RequestParam String username){
-        return service.add(dto, username);
+    public ProductResponse add(@Valid @RequestBody ProductDTO dto ){
+        return service.add(dto );
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     @GetMapping
     public List<ProductResponse> all(@RequestParam String username){
         return service.findAll(username);
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     @GetMapping("/search")
     public List<ProductResponse> searchForAdmin(@RequestParam String name,
                                                 @RequestParam String username){
@@ -43,13 +45,13 @@ public class ProductController {
         return service.searchForCustomer(name);
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     @DeleteMapping("/{id}")
     public void delete(@PathVariable Long id, @RequestParam String username){
         service.delete(id, username);
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     @PutMapping("/{id}")
     public ProductResponse update(@PathVariable Long id,
                                   @Valid @RequestBody ProductDTO dto,

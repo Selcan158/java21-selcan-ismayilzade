@@ -6,6 +6,8 @@ import az.developia.ecommers_Selcan.response.ContractResponse;
 import az.developia.ecommers_Selcan.response.UserResponse;
 import az.developia.ecommers_Selcan.service.UserService;
 import jakarta.validation.Valid;
+
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -18,7 +20,12 @@ public class UserController {
     }
 
     @PostMapping("/admin")
-    public ContractResponse<UserResponse> registerAdmin(@Valid @RequestBody UserDTO dto) {
+    public ContractResponse<UserResponse> registerAdmin(@Valid @RequestBody UserDTO dto,BindingResult br) {
+    	if(br.hasErrors()) {
+    		throw new RuntimeException("");
+    	}
+    	
+    	
         UserEntity entity = userService.registerAdmin(dto);
         UserResponse response = new UserResponse(entity.getId(), entity.getUsername(), entity.getType());
         return ContractResponse.success("Admin registered successfully", response);

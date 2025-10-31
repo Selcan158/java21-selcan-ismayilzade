@@ -6,7 +6,7 @@ import az.developia.ecommers_Selcan.dto.ProductDTO;
 import az.developia.ecommers_Selcan.response.ProductResponse;
 
 public interface ProductService {
-    ProductResponse add(ProductDTO dto, String adminUsername);
+    ProductResponse add(ProductDTO dto );
     List<ProductResponse> findAll(String adminUsername);                
     List<ProductResponse> searchForAdmin(String name, String adminUsername);
     List<ProductResponse> searchForCustomer(String name);               

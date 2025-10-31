@@ -1,9 +1,12 @@
 package az.developia.ecommers_Selcan.service;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import az.developia.ecommers_Selcan.config.CustomException;
 import az.developia.ecommers_Selcan.dto.UserDTO;
 import az.developia.ecommers_Selcan.entity.AuthorityEntity;
 import az.developia.ecommers_Selcan.entity.UserEntity;
@@ -26,7 +29,8 @@ public class UserService {
     @Transactional
     public UserEntity registerAdmin(UserDTO dto) {
         if (userRepository.existsByUsername(dto.getUsername())) {
-            throw new RuntimeException("Username already exists!");
+            throw new CustomException("Bu istifadeci artiq var", "username exists", "conflict", HttpStatus.CONFLICT.value());
+            
         }
 
         UserEntity user = new UserEntity();
@@ -38,6 +42,7 @@ public class UserService {
         UserEntity savedUser = userRepository.save(user);
 
         addAuthority(savedUser, "ROLE_ADD_PRODUCT");
+        addAuthority(savedUser, "ROLE_ADMIN");
         addAuthority(savedUser, "ROLE_UPDATE_PRODUCT");
         addAuthority(savedUser, "ROLE_DELETE_PRODUCT");
         addAuthority(savedUser, "ROLE_GET_PRODUCT_LIST");
@@ -78,4 +83,10 @@ public class UserService {
         authority.setAuthority(role);
         authorityRepository.save(authority);
     }
+     
+     
+     public String username() {
+    	 return SecurityContextHolder.getContext().getAuthentication().getName();
+    	 
+     }
 }

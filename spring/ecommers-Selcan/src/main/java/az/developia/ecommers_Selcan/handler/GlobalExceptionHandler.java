@@ -1,6 +1,8 @@
 package az.developia.ecommers_Selcan.handler;
 
+import java.sql.Timestamp;
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -10,7 +12,9 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+ 
 
+import az.developia.ecommers_Selcan.config.CustomException;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.ConstraintViolationException;
 
@@ -68,4 +72,21 @@ public class GlobalExceptionHandler {
         body.put("message", ex.getMessage());
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(body);
     }
+     
+     
+     @ExceptionHandler(CustomException.class)
+ 	public ResponseEntity<Map<String, Object>> handleOurRuntimeException(CustomException ex) {
+    	 
+    	 
+    	 Map<String, Object> body = new HashMap<>();
+         body.put("timestamp", Instant.now().toString());
+         body.put("status", HttpStatus.BAD_REQUEST.value());
+         body.put("error", "BAD_REQUEST");
+         body.put("message", ex.getMessage());
+         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+         
+          
+
+ 	}
+     
 }
