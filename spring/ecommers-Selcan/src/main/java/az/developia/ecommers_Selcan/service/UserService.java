@@ -5,13 +5,13 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import az.developia.ecommers_Selcan.config.CustomException;
 import az.developia.ecommers_Selcan.dto.UserDTO;
 import az.developia.ecommers_Selcan.entity.AuthorityEntity;
 import az.developia.ecommers_Selcan.entity.UserEntity;
 import az.developia.ecommers_Selcan.repository.AuthorityRepository;
 import az.developia.ecommers_Selcan.repository.UserRepository;
+import az.developia.ecommers_Selcan.security.AuthorityList;
 
 @Service
 public class UserService {
@@ -30,7 +30,6 @@ public class UserService {
     public UserEntity registerAdmin(UserDTO dto) {
         if (userRepository.existsByUsername(dto.getUsername())) {
             throw new CustomException("Bu istifadeci artiq var", "username exists", "conflict", HttpStatus.CONFLICT.value());
-            
         }
 
         UserEntity user = new UserEntity();
@@ -41,14 +40,7 @@ public class UserService {
 
         UserEntity savedUser = userRepository.save(user);
 
-        addAuthority(savedUser, "ROLE_ADD_PRODUCT");
-        addAuthority(savedUser, "ROLE_ADMIN");
-        addAuthority(savedUser, "ROLE_UPDATE_PRODUCT");
-        addAuthority(savedUser, "ROLE_DELETE_PRODUCT");
-        addAuthority(savedUser, "ROLE_GET_PRODUCT_LIST");
-        addAuthority(savedUser, "ROLE_GET_PRODUCT");
-        addAuthority(savedUser, "ROLE_SEARCH_PRODUCT");
-        addAuthority(savedUser, "ROLE_VIEW_ORDERS");
+        AuthorityList.ADMIN_AUTHORITIES.forEach(role -> addAuthority(savedUser, role));
 
         return savedUser;
     }
@@ -67,26 +59,20 @@ public class UserService {
 
         UserEntity savedUser = userRepository.save(user);
 
-        addAuthority(savedUser, "ROLE_GET_PRODUCT");
-        addAuthority(savedUser, "ROLE_SEARCH_PRODUCT");
-        addAuthority(savedUser, "ROLE_ADD_TO_BASKET");
-        addAuthority(savedUser, "ROLE_MAKE_ORDER");
-        addAuthority(savedUser, "ROLE_VIEW_OWN_ORDERS");
+        AuthorityList.CUSTOMER_AUTHORITIES.forEach(role -> addAuthority(savedUser, role));
 
         return savedUser;
     }
 
-     private void addAuthority(UserEntity user, String role) {
+    private void addAuthority(UserEntity user, String role) {
         AuthorityEntity authority = new AuthorityEntity();
         authority.setUser(user);
         authority.setUsername(user.getUsername());
         authority.setAuthority(role);
         authorityRepository.save(authority);
     }
-     
-     
-     public String username() {
-    	 return SecurityContextHolder.getContext().getAuthentication().getName();
-    	 
-     }
+
+    public String username() {
+        return SecurityContextHolder.getContext().getAuthentication().getName();
+    }
 }

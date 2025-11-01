@@ -29,6 +29,11 @@ public class ProductServiceImpl implements ProductService {
     
     private final UserService userService;
 
+    public ProductServiceImpl(ProductRepository productRepo, UserRepository userRepo, UserService userService) {
+        this.productRepo = productRepo;
+        this.userRepo = userRepo;
+        this.userService = userService;
+    }
      
 
     private UserEntity requireUser(String username) {
