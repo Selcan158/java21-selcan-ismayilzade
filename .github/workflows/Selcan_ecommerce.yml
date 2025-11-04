@@ -35,7 +35,7 @@ jobs:
         run: echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u "${{ secrets.DOCKER_USERNAME }}" --password-stdin
 
       - name: Build Docker Image
-        run: docker build -t selcan245/ecommerce ./spring/ecommers-Selcan
+        run: docker build -t selcan2457/ecommerce ./spring/ecommers-Selcan
 
       - name: Push Docker Image
-        run: docker push selcan245/ecommerce
+        run: docker push selcan2457/ecommerce
