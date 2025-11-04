@@ -29,11 +29,7 @@ public class ProductServiceImpl implements ProductService {
     
     private final UserService userService;
 
-    public ProductServiceImpl(ProductRepository productRepo, UserRepository userRepo, UserService userService) {
-        this.productRepo = productRepo;
-        this.userRepo = userRepo;
-        this.userService = userService;
-    }
+    
      
 
     private UserEntity requireUser(String username) {
@@ -44,6 +40,7 @@ public class ProductServiceImpl implements ProductService {
     private ProductEntity requireOwnedProduct(Long id, String adminUsername){
         ProductEntity p = productRepo.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Product not found: " + id));
+        
         if (p.getUser() == null || !p.getUser().getUsername().equals(adminUsername)){
             throw new IllegalArgumentException("You are not the owner of this product");
         }
@@ -60,7 +57,8 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public List<ProductResponse> findAll(String adminUsername) {
+    public List<ProductResponse> findAll() {
+    	String adminUsername = userService.username();
         UserEntity admin = requireUser(adminUsername);
         return productRepo.findByUser(admin)
                 .stream().map(EcommersMapper::toResponse).collect(Collectors.toList());
@@ -82,8 +80,9 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public void delete(Long id, String adminUsername) {
-        ProductEntity p = requireOwnedProduct(id, adminUsername);
+    public void delete(Long id ) {
+    	
+        ProductEntity p = requireOwnedProduct(id, userService.username());
         productRepo.delete(p);
     }
 

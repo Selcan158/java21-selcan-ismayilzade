@@ -28,8 +28,8 @@ public class ProductController {
 
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     @GetMapping
-    public List<ProductResponse> all(@RequestParam String username){
-        return service.findAll(username);
+    public List<ProductResponse> all( ){
+        return service.findAll( );
     }
 
     @PreAuthorize("hasRole('ROLE_ADMIN')")
@@ -47,8 +47,8 @@ public class ProductController {
 
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id, @RequestParam String username){
-        service.delete(id, username);
+    public void delete(@PathVariable Long id ){
+        service.delete(id );
     }
 
     @PreAuthorize("hasRole('ROLE_ADMIN')")
